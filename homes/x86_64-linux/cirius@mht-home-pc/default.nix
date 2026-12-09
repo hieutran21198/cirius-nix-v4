@@ -48,9 +48,7 @@ in
       [
         freecad
         # IDEs
-        clion
         datagrip
-        goland
         # Network Tools
         brave
         # Stream Android Screen
@@ -59,7 +57,6 @@ in
         # chat
         telegram-desktop
         discord
-        slack
         # media
         spotify
         vlc
@@ -73,6 +70,7 @@ in
         # Compression Tools
         ark
         unrar
+        logisim
       ];
   };
 
@@ -91,7 +89,8 @@ in
     useRecommendedFonts = true;
     useRecommendedTheme = true;
     desktop-environment = {
-      use = "kde";
+      use = "cosmic";
+      niri.enable = false;
       kde = {
         themeSwitcher = {
           enable = true;
@@ -135,11 +134,10 @@ in
       useClients = [
         "claude"
         "opencode"
-        "commandcode"
         "codex"
-        "copilot"
+        "t3code"
         "gemini"
-        "kimi"
+        "orca"
       ];
     };
     toolchain = enableAll [
@@ -159,7 +157,7 @@ in
     settings = {
       dotFileDir = "${config.home.homeDirectory}/Workspaces/personal/dotfiles/cirius-nix-v4";
       enableBootLogCapture = true;
-      managedDesktopEnvironment = "kde";
+      managedDesktopEnvironment = "cosmic";
     };
     desktop-environment = {
       shortcuts = {
@@ -199,7 +197,7 @@ in
       };
     };
     package-manager.flatpak = {
-      enable = true;
+      enable = false;
       remotePackages = {
         flathub.packages = [
           "org.qbittorrent.qBittorrent"
@@ -214,22 +212,15 @@ in
     enable = true;
     autostart = {
       enable = true;
-      entries = [
-        "${pkgs.proton-pass}/share/applications/proton-pass.desktop"
-      ]
-      ++ (withFlatpakDesktopEntries [
-        "eu.betterbird.Betterbird"
-        "org.freedownloadmanager.Manager"
-      ]);
     };
   };
 
-  services.flatpak.overrides.settings = {
-    "org.freedownloadmanager.Manager".Context.filesystems = [
-      "${user.home.directory}/Long-Term-Storaged:rw"
-    ];
-    "org.qbittorrent.qBittorrent".Context.filesystems = [
-      "${user.home.directory}/Long-Term-Storaged:rw"
-    ];
-  };
+  # services.flatpak.overrides.settings = {
+  #   "org.freedownloadmanager.Manager".Context.filesystems = [
+  #     "${user.home.directory}/Long-Term-Storaged:rw"
+  #   ];
+  #   "org.qbittorrent.qBittorrent".Context.filesystems = [
+  #     "${user.home.directory}/Long-Term-Storaged:rw"
+  #   ];
+  # };
 }

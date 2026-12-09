@@ -48,6 +48,8 @@ in
       firewall = {
         enable = true;
         allowedTCPPorts = [
+          3773 # t3
+          6768 # orca
         ];
         interfaces.wlp2s0f0u9 = {
           allowedUDPPorts = [

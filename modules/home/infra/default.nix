@@ -2,11 +2,15 @@
   namespace,
   lib,
   pkgs,
+  system,
   osConfig ? { },
   ...
 }:
+let
+  isLinux = lib.hasSuffix "-linux" system;
+in
 {
-  imports = [
+  imports = lib.optionals isLinux [
     (lib.mkAliasOptionModule
       [ namespace "infra" "persistenceDirs" ]
       [ "home" "persistence" "persist" "directories" ]
@@ -21,16 +25,18 @@
   };
   config = {
     home = {
+      packages = with pkgs; [
+        base16-schemes
+        tree
+      ];
+    }
+    // lib.optionalAttrs isLinux {
       persistence = lib.mkIf osConfig.${namespace}.infra.enablePersistence {
         "/persist" = {
           directories = [ ];
           files = [ ];
         };
       };
-      packages = with pkgs; [
-        base16-schemes
-        tree
-      ];
     };
   };
 }

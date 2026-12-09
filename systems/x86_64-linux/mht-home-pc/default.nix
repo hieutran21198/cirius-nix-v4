@@ -26,6 +26,7 @@ in
     ./family-media.nix
     ./networking.nix
     ./github-runners.nix
+    ./mothership-dev.nix
   ];
 
   # core packages need to be installed.
@@ -59,9 +60,15 @@ in
     inputMethod.users = [ "cirius" ];
   };
 
-  cnix-visual.desktop-environment.use = "kde";
+  programs.mothershipDev.enable = true;
 
-  cnix-utils.unlockKDEWalletByLUKS = config.cnix-sec.secure-store.enable;
+  cnix-visual.desktop-environment = {
+    use = "cosmic";
+    niri.enable = false;
+  };
+
+  cnix-utils.unlockKDEWalletByLUKS =
+    config.cnix-sec.secure-store.enable && config.cnix-visual.desktop-environment.use == "kde";
 
   cnix-gaming = {
     useRecommendedPackages = true;
@@ -76,6 +83,11 @@ in
     gamescope = {
       enable = true;
       hdr = true;
+    };
+    wolf = {
+      enable = true;
+      nvidia.enable = true;
+      renderNode = "/dev/dri/renderD128";
     };
     stream = {
       enable = true;
@@ -94,9 +106,13 @@ in
     container = {
       enable = true;
       containers = {
+        doop = {
+          enable = false;
+          publicUri = "https://doop.home.arpa";
+        };
         penpot = {
-          enable = true;
-          version = "2.18";
+          enable = false;
+          version = "2.18.6";
           address = "127.0.0.1:9001";
           publicUri = "https://penpot.home.arpa";
           flags = [
@@ -108,7 +124,7 @@ in
           ];
         };
         dockhand = {
-          enable = true;
+          enable = false;
           image = "fnsys/dockhand:8d7ce9eb-baseline";
           address = "127.0.0.1:2000";
           dependsOn = [ "postgres-dockhand" ];
@@ -175,6 +191,11 @@ in
       hosts = {
         "127.0.0.1" = [
           {
+            localDomain = "doop.home.arpa";
+            extraConfig = "tls internal";
+            upstream = config.cnix-virt.container.containers.doop.address;
+          }
+          {
             localDomain = "penpot.home.arpa";
             extraConfig = "tls internal";
             upstream = config.cnix-virt.container.containers.penpot.address;
@@ -201,7 +222,7 @@ in
           }
         ];
       };
-      vpn.enable = true;
+      vpn.enable = true; # Tailscale
     };
   };
 
@@ -213,7 +234,7 @@ in
         envFile = secret-mgt.templates."personal/music-server/env-file".path;
         musicDir = "/mnt/main-data/Music";
       };
-      cloudflare-warp.enable = true;
+      cloudflare-warp.enable = false;
     };
 
     infra = {
@@ -304,4 +325,10 @@ in
   system = {
     inherit stateVersion;
   };
+
+  systemd.tmpfiles.rules = [
+    "z /var/lib/penpot/assets 0755 1001 1001"
+    # The facade creates this directory as root; postgres:15 runs as 999:999.
+    "z /var/lib/penpot/postgres 0700 999 999"
+  ];
 }

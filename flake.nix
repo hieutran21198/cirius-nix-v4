@@ -15,7 +15,7 @@
     };
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
     darwin = {
-      url = "github:lnl7/nix-darwin/nix-darwin-25.11";
+      url = "github:nix-darwin/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -171,17 +171,32 @@
         };
 
         homes = {
-          modules = with inputs; [
-            sops-nix.homeModules.sops
-            plasma-manager.homeModules.plasma-manager
-            cirius-art.homeModules.default
-            cirius-dev.homeModules.default
-            cirius-office.homeModules.default
-            cirius-security.homeModules.default
-            cirius-utils.homeModules.default
-            cirius-virt.homeModules.default
-            cirius-visual.homeModules.default
-          ];
+          modules = [
+            inputs.sops-nix.homeModules.sops
+          ]
+          # The pinned facade home modules currently target Linux. Apply them
+          # directly so their Linux import graph and definition order stay intact.
+          ++
+            map
+              (
+                module:
+                inputs.nixpkgs.lib.setFunctionArgs (
+                  args: if inputs.nixpkgs.lib.hasSuffix "-linux" args.system then module args else { }
+                ) (builtins.functionArgs module // { system = false; })
+              )
+              (
+                with inputs;
+                [
+                  plasma-manager.homeModules.plasma-manager
+                  cirius-art.homeModules.default
+                  cirius-dev.homeModules.default
+                  cirius-office.homeModules.default
+                  cirius-security.homeModules.default
+                  cirius-utils.homeModules.default
+                  cirius-virt.homeModules.default
+                  cirius-visual.homeModules.default
+                ]
+              );
         };
 
         packages = { };
